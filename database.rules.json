@@ -1,0 +1,47 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "services": {
+      ".read": true,
+      ".indexOn": ["published", "sortOrder"],
+      "$serviceId": {
+        ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'meghanachaitra79@gmail.com' || root.child('admins').child(auth.uid).exists())",
+        ".validate": "!newData.exists() || (newData.hasChildren(['name', 'desc', 'img', 'published', 'sortOrder', 'createdAt', 'updatedAt']) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 100 && newData.child('desc').isString() && newData.child('desc').val().length >= 5 && newData.child('desc').val().length <= 500 && newData.child('img').isString() && newData.child('img').val().beginsWith('https://') && newData.child('img').val().length <= 1000 && newData.child('published').isBoolean() && newData.child('sortOrder').isNumber())"
+      }
+    },
+    "collections": {
+      ".read": true,
+      ".indexOn": ["published", "sortOrder"],
+      "$collectionId": {
+        ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'meghanachaitra79@gmail.com' || root.child('admins').child(auth.uid).exists())",
+        ".validate": "!newData.exists() || (newData.hasChildren(['title', 'category', 'shortDesc', 'fullDesc', 'enquiryService', 'img', 'alt', 'published', 'sortOrder', 'createdAt', 'updatedAt']) && newData.child('title').isString() && newData.child('title').val().length >= 2 && newData.child('title').val().length <= 100 && (newData.child('category').val() == 'Traditional Collection' || newData.child('category').val() == 'Western Collection') && newData.child('img').isString() && newData.child('img').val().beginsWith('https://') && newData.child('published').isBoolean() && newData.child('sortOrder').isNumber())"
+      }
+    },
+    "gallery": {
+      ".read": true,
+      ".indexOn": ["published", "sortOrder"],
+      "$galleryId": {
+        ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'meghanachaitra79@gmail.com' || root.child('admins').child(auth.uid).exists())",
+        ".validate": "!newData.exists() || (newData.hasChildren(['title', 'category', 'desc', 'img', 'published', 'sortOrder', 'createdAt', 'updatedAt']) && newData.child('title').isString() && newData.child('title').val().length >= 2 && newData.child('title').val().length <= 120 && newData.child('category').isString() && newData.child('category').val().length >= 2 && newData.child('category').val().length <= 60 && newData.child('img').isString() && newData.child('img').val().beginsWith('https://') && newData.child('published').isBoolean() && newData.child('sortOrder').isNumber())"
+      }
+    },
+    "enquiries": {
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'meghanachaitra79@gmail.com' || root.child('admins').child(auth.uid).exists())",
+      "$enquiryId": {
+        ".write": "(!data.exists() && newData.exists() && newData.child('status').val() == 'Pending' && newData.child('adminNotes').val() == '') || (auth != null && auth.token.email_verified == true && (auth.token.email == 'meghanachaitra79@gmail.com' || root.child('admins').child(auth.uid).exists()))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['name', 'phone', 'email', 'preferredDate', 'service', 'message', 'status', 'adminNotes', 'createdAt', 'updatedAt']) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 100 && newData.child('phone').isString() && newData.child('phone').val().length >= 7 && newData.child('phone').val().length <= 25 && newData.child('email').isString() && newData.child('email').val().length >= 5 && newData.child('email').val().length <= 150 && newData.child('preferredDate').isString() && newData.child('preferredDate').val().length == 10 && newData.child('service').isString() && newData.child('service').val().length >= 2 && newData.child('service').val().length <= 100 && newData.child('message').isString() && newData.child('message').val().length >= 5 && newData.child('message').val().length <= 2000 && (newData.child('status').val() == 'Pending' || newData.child('status').val() == 'Confirmed' || newData.child('status').val() == 'Completed' || newData.child('status').val() == 'Cancelled') && newData.child('adminNotes').isString() && newData.child('adminNotes').val().length <= 1000)"
+      }
+    },
+    "settings": {
+      "studio": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'meghanachaitra79@gmail.com' || root.child('admins').child(auth.uid).exists())"
+      }
+    },
+    "admins": {
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'meghanachaitra79@gmail.com' || root.child('admins').child(auth.uid).exists())",
+      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'meghanachaitra79@gmail.com' || root.child('admins').child(auth.uid).exists())"
+    }
+  }
+}

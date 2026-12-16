@@ -1,0 +1,386 @@
+{
+  "entities": {
+    "Service": {
+      "title": "Service",
+      "description": "Bespoke fashion customisation service offered by Vastrakriti Designer Studio.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Display name of the customisation service."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500,
+          "description": "Editorial description of the service."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Service grouping category (e.g. Bridal Couture, Handcraft & Art, Custom Tailoring, Occasion Packages)."
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri",
+          "minLength": 10,
+          "maxLength": 1000,
+          "pattern": "^https://.+",
+          "description": "HTTPS URL to the service photography."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the service is published and visible to public visitors."
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Display ordering index (0 to 1000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "category",
+        "imageUrl",
+        "isActive",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Collection": {
+      "title": "Collection",
+      "description": "Curated Traditional or Western signature lookbook collection.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Collection title."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000,
+          "description": "Editorial description displayed on the collection card and detail modal."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Traditional Collection", "Western Collection"],
+          "description": "Lookbook tab category."
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri",
+          "minLength": 10,
+          "maxLength": 1000,
+          "pattern": "^https://.+",
+          "description": "HTTPS URL to collection photography."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the collection is publicly visible."
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Display ordering index (0 to 1000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "category",
+        "imageUrl",
+        "isPublished",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Portfolio showcase image and metadata in the studio gallery.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Artwork or garment title."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500,
+          "description": "Craftsmanship note displayed in the lightbox."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Filterable portfolio category."
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri",
+          "minLength": 10,
+          "maxLength": 1000,
+          "pattern": "^https://.+",
+          "description": "HTTPS URL to gallery photograph."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the gallery record is publicly visible."
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Display ordering index (0 to 1000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "category",
+        "imageUrl",
+        "isPublished",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Private customer appointment enquiry containing PII, strictly restricted to authorised studio admins.",
+      "type": "object",
+      "properties": {
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Customer full name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 25,
+          "pattern": "^[0-9+\\-\\s()]{7,25}$",
+          "description": "Customer contact phone number."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 150,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Customer email address."
+        },
+        "requestedService": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Requested customisation service or collection."
+        },
+        "preferredDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Preferred appointment date (YYYY-MM-DD)."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000,
+          "description": "Design requirements and occasion notes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Completed", "Cancelled"],
+          "description": "Workflow status managed by studio administrators."
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Internal administrator follow-up notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "customerName",
+        "phone",
+        "email",
+        "requestedService",
+        "preferredDate",
+        "message",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioSettings": {
+      "title": "StudioSettings",
+      "description": "Dynamic studio contact, hours, homepage copy, and social profile settings.",
+      "type": "object",
+      "properties": {
+        "businessEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 150,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Studio public business email."
+        },
+        "weekdayHours": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80,
+          "description": "Monday to Saturday studio hours."
+        },
+        "sundayHours": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80,
+          "description": "Sunday studio hours."
+        },
+        "homepageHeading": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Hero main headline on the homepage."
+        },
+        "homepageDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400,
+          "description": "Hero supporting subtitle on the homepage."
+        },
+        "instagramUrl": {
+          "type": "string",
+          "format": "uri",
+          "minLength": 10,
+          "maxLength": 200,
+          "pattern": "^https://.+",
+          "description": "Public Instagram profile URL."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 25,
+          "pattern": "^[0-9+\\-\\s()]{7,25}$",
+          "description": "Studio WhatsApp and telephone contact number."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "businessEmail",
+        "weekdayHours",
+        "sundayHours",
+        "homepageHeading",
+        "homepageDescription",
+        "instagramUrl",
+        "whatsappNumber",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorised studio administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 150,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Verified administrator email."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Fixed administrator role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Published customisation services readable publicly; full CRUD restricted to authorised administrators."
+    },
+    "/collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/Collection" },
+      "description": "Published Traditional and Western lookbooks readable publicly; full CRUD restricted to authorised administrators."
+    },
+    "/gallery/{galleryId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Published portfolio gallery metadata readable publicly; full CRUD restricted to authorised administrators."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Customer appointment enquiries. Public create-only in Pending status; reads, status updates, and deletes strictly restricted to authorised administrators."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StudioSettings" },
+      "description": "Studio website configuration stored at /settings/studio. Publicly readable; updates restricted to authorised administrators."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorised administrator registry. Strictly readable and writable only by existing verified administrators."
+    }
+  }
+}

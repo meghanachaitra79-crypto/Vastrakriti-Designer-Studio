@@ -1,0 +1,297 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Reusable Hardened Global Primitives
+    // -------------------------------------------------------------------------
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'meghanachaitra79@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidHttpsUrl(url) {
+      return url is string && url.size() >= 10 && url.size() <= 1000 && url.matches('^https://.+');
+    }
+
+    function isValidEmailString(val) {
+      return val is string && val.size() >= 5 && val.size() <= 150 && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidPhoneString(val) {
+      return val is string && val.size() >= 7 && val.size() <= 25 && val.matches('^[0-9+\\-\\s()]{7,25}$');
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation Blueprints (Anti-Update-Gap — synced verbatim with firebase-blueprint.json)
+    // -------------------------------------------------------------------------
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+          'name', 'description', 'category', 'imageUrl', 'isActive', 'displayOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'description', 'category', 'imageUrl', 'isActive', 'displayOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 500 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+        isValidHttpsUrl(data.imageUrl) &&
+        data.isActive is bool &&
+        data.displayOrder is number && data.displayOrder >= 0 && data.displayOrder <= 1000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCollection(data) {
+      return data.keys().hasAll([
+          'name', 'description', 'category', 'imageUrl', 'isPublished', 'displayOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'description', 'category', 'imageUrl', 'isPublished', 'displayOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 1000 &&
+        data.category in ['Traditional Collection', 'Western Collection'] &&
+        isValidHttpsUrl(data.imageUrl) &&
+        data.isPublished is bool &&
+        data.displayOrder is number && data.displayOrder >= 0 && data.displayOrder <= 1000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll([
+          'title', 'description', 'category', 'imageUrl', 'isPublished', 'displayOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'description', 'category', 'imageUrl', 'isPublished', 'displayOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 500 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+        isValidHttpsUrl(data.imageUrl) &&
+        data.isPublished is bool &&
+        data.displayOrder is number && data.displayOrder >= 0 && data.displayOrder <= 1000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+          'customerName', 'phone', 'email', 'requestedService', 'preferredDate',
+          'message', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'customerName', 'phone', 'email', 'requestedService', 'preferredDate',
+          'message', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
+        isValidPhoneString(data.phone) &&
+        isValidEmailString(data.email) &&
+        data.requestedService is string && data.requestedService.size() >= 2 && data.requestedService.size() <= 100 &&
+        isValidDateString(data.preferredDate) &&
+        data.message is string && data.message.size() >= 5 && data.message.size() <= 2000 &&
+        data.status in ['Pending', 'Confirmed', 'Completed', 'Cancelled'] &&
+        data.adminNotes is string && data.adminNotes.size() <= 1000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStudioSettings(data) {
+      return data.keys().hasAll([
+          'businessEmail', 'weekdayHours', 'sundayHours', 'homepageHeading',
+          'homepageDescription', 'instagramUrl', 'whatsappNumber', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'businessEmail', 'weekdayHours', 'sundayHours', 'homepageHeading',
+          'homepageDescription', 'instagramUrl', 'whatsappNumber', 'updatedAt'
+        ]) &&
+        isValidEmailString(data.businessEmail) &&
+        data.weekdayHours is string && data.weekdayHours.size() >= 3 && data.weekdayHours.size() <= 80 &&
+        data.sundayHours is string && data.sundayHours.size() >= 3 && data.sundayHours.size() <= 80 &&
+        data.homepageHeading is string && data.homepageHeading.size() >= 5 && data.homepageHeading.size() <= 160 &&
+        data.homepageDescription is string && data.homepageDescription.size() >= 10 && data.homepageDescription.size() <= 400 &&
+        data.instagramUrl is string && data.instagramUrl.size() >= 10 && data.instagramUrl.size() <= 200 && data.instagramUrl.matches('^https://.+') &&
+        isValidPhoneString(data.whatsappNumber) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        isValidEmailString(data.email) &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && (existing().isActive == true || isAdmin());
+      allow list: if resource.data.isActive == true || isAdmin();
+      allow create: if isVerifiedEmail() &&
+        isValidId(serviceId) &&
+        isValidService(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isValidService(incoming()) &&
+        isVerifiedEmail() &&
+        isValidId(serviceId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'category', 'imageUrl', 'isActive', 'displayOrder', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedEmail() && isValidId(serviceId) && isAdmin();
+    }
+
+    match /collections/{collectionId} {
+      allow get: if isValidId(collectionId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isVerifiedEmail() &&
+        isValidId(collectionId) &&
+        isValidCollection(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isValidCollection(incoming()) &&
+        isVerifiedEmail() &&
+        isValidId(collectionId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'category', 'imageUrl', 'isPublished', 'displayOrder', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedEmail() && isValidId(collectionId) && isAdmin();
+    }
+
+    match /gallery/{galleryId} {
+      allow get: if isValidId(galleryId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isVerifiedEmail() &&
+        isValidId(galleryId) &&
+        isValidGalleryItem(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isValidGalleryItem(incoming()) &&
+        isVerifiedEmail() &&
+        isValidId(galleryId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'description', 'category', 'imageUrl', 'isPublished', 'displayOrder', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedEmail() && isValidId(galleryId) && isAdmin();
+    }
+
+    match /enquiries/{enquiryId} {
+      // Strict PII Isolation: only verified studio administrators can read customer enquiries
+      allow get: if isVerifiedEmail() && isValidId(enquiryId) && isAdmin();
+      allow list: if isVerifiedEmail() && isAdmin();
+
+      // Public visitors may submit an enquiry in Pending state with exact schema & server timestamps
+      allow create: if isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().status == 'Pending' &&
+        incoming().adminNotes == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      // Only verified administrators may update workflow status & adminNotes; customer PII & createdAt are immutable
+      allow update: if isValidEnquiry(incoming()) &&
+        isVerifiedEmail() &&
+        isValidId(enquiryId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().customerName == existing().customerName &&
+        incoming().phone == existing().phone &&
+        incoming().email == existing().email &&
+        incoming().requestedService == existing().requestedService &&
+        incoming().preferredDate == existing().preferredDate &&
+        incoming().message == existing().message &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']) &&
+        (
+          (!(existing().status in ['Completed', 'Cancelled']) && isAdmin()) ||
+          isAdmin()
+        );
+
+      allow delete: if isVerifiedEmail() && isValidId(enquiryId) && isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'studio' || isAdmin());
+      allow list: if isVerifiedEmail() && isAdmin();
+      allow create: if isVerifiedEmail() &&
+        isValidId(settingId) &&
+        settingId == 'studio' &&
+        isValidStudioSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isValidStudioSettings(incoming()) &&
+        isVerifiedEmail() &&
+        isValidId(settingId) &&
+        settingId == 'studio' &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'businessEmail', 'weekdayHours', 'sundayHours', 'homepageHeading',
+          'homepageDescription', 'instagramUrl', 'whatsappNumber', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    match /admins/{adminId} {
+      // Strictly prevent unauthorised users from viewing or granting themselves administrator privileges
+      allow get: if isVerifiedEmail() && isValidId(adminId) && isAdmin();
+      allow list: if isVerifiedEmail() && isAdmin();
+      allow create: if isVerifiedEmail() &&
+        isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedEmail() && isValidId(adminId) && isAdmin() && adminId != request.auth.uid;
+    }
+  }
+}

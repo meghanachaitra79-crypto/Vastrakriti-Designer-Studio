@@ -1,0 +1,6 @@
+{
+  "name": "Vastrakriti Designer Studio",
+  "description": "Vastrakriti Designer Studio blends traditional Indian craftsmanship with contemporary fashion. Bespoke bridal blouses, hand-painted sarees, embroidery, and custom couture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
